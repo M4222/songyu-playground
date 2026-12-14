@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AnimalCLEF 2026 野生动物个体重识别课程项目。展示四种动物的身份线索、聚类方法和赤蠵龟分支实验。">
+  <meta name="theme-color" content="#252d27">
+  <title>野生动物个体重识别｜陈松宇</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page qyh-page vision-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#camera-bench">返回摄像机台</a>
+    </nav>
+    <header>
+      <p class="project-meta">2026 · 计算机视觉项目 · AnimalCLEF 2026</p>
+      <h1>野生动物个体重识别</h1>
+      <p class="project-lead">两张照片隔了几年，拍摄角度也不一样，怎么判断是不是同一只动物？我们给 2,409 张野外照片按个体分组。猞猁看体侧斑纹，海龟看头部鳞片，火蝾螈和得州角蜥也各有自己的辨认线索。</p>
+      <div class="thesis-actions"><a class="switch" href="#report">阅读技术报告</a></div>
+    </header>
+    <figure>
+      <img src="./assets/vision/cover.webp" alt="从左到右为欧亚猞猁、火蝾螈、赤蠵龟和得州角蜥的纹样" width="1280" height="310">
+    </figure>
+
+    <section aria-labelledby="task">
+      <h2 id="task">已知物种，找出同一个体</h2>
+      <p>题目给了每张测试照片的物种信息，身份标签是隐藏的。猞猁、火蝾螈和赤蠵龟的测试集既有训练时见过的个体，也有新个体。得州角蜥没有官方标注训练图。每张照片都必须分到一个身份组，组的数量也由算法决定。</p>
+      <p>四个分支都经过五步。先按物种分流，再保留适合辨认的纹样，比较同物种的照片，把匹配结果转成身份簇，最后按图像 ID 合并。输出前检查每张照片只出现一次，并按官方行顺序写入 2,409 条结果。配对是中间步骤，一条错连就可能把两只动物的整组照片合并。</p>
+      <figure>
+        <img src="./assets/vision/workflow.webp" alt="四个物种分别进行图像预处理、配对比较和身份聚类，最后按图像 ID 合并" width="1278" height="454" loading="lazy">
+        <figcaption>方法流程图。四个分支各自比较照片并聚类，最后合并成一份提交。</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="lynx">
+      <h2 id="lynx">欧亚猞猁 · 用局部斑纹判断</h2>
+      <p>同一只猞猁可能被拍到左右两侧，也可能只露出一部分身体。我们用 MiewID 和 MegaDescriptor 构建四路全局图像距离，每路为每张照片取最近的 40 张，合并成待检查的图像对。</p>
+      <p>对候选图像，用 ALIKED 找局部关键点、LightGlue 找对应，再用仿射 RANSAC 检查斑纹能否在同一个几何变换下对齐。配对模型把通过几何检查的匹配点、全局距离和视角等信息汇总成同个体的概率。最终方案将配对距离与全局距离按 65∶35 融合，用平均链接聚类，比较两组之间所有图像对的平均距离。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/vision/lynx.webp" alt="同一只猞猁的局部体侧图和近全身图" width="1000" height="430" loading="lazy">
+          <figcaption>实验时这对照片匹配到 62 个几何一致的点，补回了基线漏掉的同个体连接。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/vision/lynx-false-merge.webp" alt="两只不同个体的猞猁右侧照片，毛皮斑纹相似" width="1000" height="430" loading="lazy">
+          <figcaption>另一对照片来自不同个体，也找到 25 个几何一致的点，发生错误合并。</figcaption>
+        </figure>
+      </div>
+      <p>在同一批 19 个身份、762 张照片的本地对照中，双骨干方案的检索 mAP@R 最高（0.4263），最终聚类 ARI 为 0.2318。重拟合配对模型将聚类 ARI 提升到 0.5488，联合提交采用该方案。</p>
+    </section>
+
+    <section aria-labelledby="salamander">
+      <h2 id="salamander">火蝾螈 · 视角决定比较哪里</h2>
+      <p>用 SAM 3 提取白底前景，再按轮廓和黄斑位置裁出头部。原图、白底图和头部图都参与候选检索，MiewID 与 DINOv2-S 最终找出 11,787 个待比较的图像对。</p>
+      <p>同为背视、左侧或右侧的照片，可以直接比较身体上的关键点。背视与侧视之间重叠的身体区域较少，配对时使用头部图，按斑点外观、大小和相对位置找对应。确定初步分组后，再结合支持合并与反对合并的配对证据调整簇，避免只凭一条高分连接就把两组拼在一起。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/vision/salamander.webp" alt="火蝾螈背视与侧视照片，蓝框圈出可对应的头部黄斑" width="513" height="368" loading="lazy">
+          <figcaption>同日的背视与右侧视。加入头部黄斑对齐后，这对照片的评分从 0.179 升到 0.215，保住了同个体连接。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/vision/salamander-long-gap.webp" alt="同一只火蝾螈相隔较久拍摄的头部斑点近照" width="513" height="368" loading="lazy">
+          <figcaption>这两张同个体照片相隔 581 天。虽然进入候选，但是黄斑的可见形状和位置变化较大，最后仍被错误拆分。</figcaption>
+        </figure>
+      </div>
+      <p>在独立单物种对照中，两路预处理都换成原图后，估算的 Public ARI 从 0.50648 降到 0.38040，Private 从 0.47280 降到 0.39032。最终联合方案保留前景与裁剪出的头部，也保留同视角的身体关键点匹配和跨视角的头部黄斑比对。</p>
+    </section>
+
+    <section aria-labelledby="turtle">
+      <h2 id="turtle">赤蠵龟 · 保留头部鳞片，再按日期分组</h2>
+      <p>数据里的很多照片已经裁到头部。继续做默认中心裁剪，容易切掉外围鳞片。最终方案把完整输入缩放到 384 × 384，用冻结的 MegaDescriptor-L-384 提取 1,536 维归一化特征。</p>
+      <p>聚类分两步。同一天拍摄的照片先按特征距离进行平均链接聚类，再用每个小组的特征中心跨日期比较和合并。同日分组把局部拍摄变化先归纳到一个小组，后续可以用整组的代表特征寻找跨日、跨年的同一个体。</p>
+      <figure>
+        <img src="./assets/vision/turtle.webp" alt="左侧是头部鳞片清楚的赤蠵龟近照，右侧是水下远距离全身照" width="1000" height="580" loading="lazy">
+        <figcaption>头部近景能清楚看到鳞片排列。有一个个体跨 5 年的 37 张照片仍能被归为同组。右侧远景头部太小，最终被单独分出。</figcaption>
+      </figure>
+      <p>特征模型对照中，自行训练的 ResNet 与 ArcFace 方案最高 ARI 为 0.3301，冻结的动物重识别模型 MegaDescriptor 达到 0.8157。加入完整图像缩放与两阶段聚类后，开发集 ARI 达到 0.9226。</p>
+    </section>
+
+    <section aria-labelledby="lizard">
+      <h2 id="lizard">得州角蜥 · 先筛查全部照片对，再挑疑难案例复核</h2>
+      <p>角蜥没有官方标注训练图，分支直接使用预训练匹配器。先分割主体，沿身体主轴紧裁腹部，减少手指、背景和四肢的干扰。随后用 XFeat 对 37,401 对照片打分，先用一组关键点拟合仿射变换，再用未参与拟合的色素斑检验对齐是否可信。</p>
+      <figure class="vision-crop-example">
+        <img src="./assets/vision/lizard-crop.webp" alt="角蜥腹面原图及去除手部与背景后的腹部裁剪结果" width="559" height="390" loading="lazy">
+        <figcaption>左侧是原图，右侧是沿身体主轴保留的腹部区域。</figcaption>
+      </figure>
+      <p>对阈值附近和部分可能经其他照片间接连在一起的配对，用 RoMa v2 从两个方向做稠密匹配，共复核 104 对。保留高分连接、剔除有直接冲突的边后，把仍能通过连边互相到达的照片归为同一组。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/vision/lizard.webp" alt="背景不同的角蜥照片，经对齐后腹部斑纹相符" width="761" height="282" loading="lazy">
+          <figcaption>稀疏匹配已经找到了这条连接。稠密复核把它的排名从第 16 提到第 8。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/vision/lizard-missed-match.webp" alt="未进入稠密复核的两张角蜥腹部图，局部框出对应斑点" width="761" height="282" loading="lazy">
+          <figcaption>这对照片在稀疏阶段排第 171，没进入复核，最终被分开。赛后对照核验显示它们属于同一个体。</figcaption>
+        </figure>
+      </div>
+      <p>扩大裁剪范围到整个前景后，估算的单物种 Public 和 Private ARI 分别下降 0.19868 和 0.16116。去掉稠密复核的分数加成则让 Public 略升、Private 下降。相比之下，腹部紧裁带来的收益在两套划分里都更稳定。</p>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results">联合提交结果</h2>
+      <p>最终提交结果在赛后 Kaggle 评估中的四物种平均 ARI 为 Public <strong>0.64995</strong>、Private <strong>0.70872</strong>。ARI 在图像对层面比较预测和真实分组的一致性，并校正随机一致。四个物种各算一个分数，再等权平均。</p>
+      <div class="vision-table-wrap">
+        <table>
+          <caption>联合提交覆盖的照片与预测身份簇</caption>
+          <thead>
+            <tr><th scope="col">物种</th><th scope="col">训练照片</th><th scope="col">测试照片</th><th scope="col">测试个体（已见 / 新）</th><th scope="col">预测簇</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">欧亚猞猁</th><td>2,957</td><td>946</td><td>19 / 22</td><td>30</td></tr>
+            <tr><th scope="row">火蝾螈</th><td>1,388</td><td>689</td><td>479 / 59</td><td>544</td></tr>
+            <tr><th scope="row">赤蠵龟</th><td>8,729</td><td>500</td><td>50 / 50</td><td>117</td></tr>
+            <tr><th scope="row">得州角蜥</th><td>0</td><td>274</td><td>0 / 217</td><td>211</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>测试个体数来自主办方的汇总统计，预测簇数是算法输出。</p>
+      
+    </section>
+
+    <section aria-labelledby="report">
+      <h2 id="report">完整技术报告</h2>
+      <p>报告共 14 页，包含方法细节、实验设置、消融结果与案例分析。</p>
+      <iframe class="vision-report" src="./assets/vision/technical-report.pdf#toolbar=0&amp;navpanes=0" title="AnimalCLEF 2026 野生动物个体重识别技术报告 PDF" loading="lazy"></iframe>
+    </section>
+
+    <p class="project-end"><a class="switch" href="./index.html#camera-bench">返回摄像机台</a></p>
+  </main>
+</body>
+</html>

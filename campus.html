@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="陈松宇的北理工三维校园项目。基于 Three.js 构建可实时漫游的空间模型，实现道路优先的 A* 导航、动态环境和分级渲染。">
+  <meta name="theme-color" content="#252d27">
+  <title>北理工三维校园世界模型｜陈松宇</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page qyh-page campus-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#robot-bench">返回机器人工作台</a>
+    </nav>
+    <header>
+      <p class="project-meta">2026 · 计算机图形学项目 · Three.js / JavaScript / WebGL</p>
+      <h1>北理工三维校园世界模型</h1>
+      <p class="project-lead">我把北理工中关村校区做成了一个可在浏览器里漫游的三维场景。从空中总览选择落点，走到建筑旁查看信息，也可以规划步行路线、切换昼夜和季节，或用自由相机拍下校园。</p>
+    </header>
+    <figure>
+      <img src="./assets/campus/overview.webp" alt="三维校园总览，可见教学区、中心花园、体育馆和运动场" width="1600" height="875">
+      <figcaption>校园总览。可以从俯视视角选择区域，再平滑降落到地面。也可以使用自由相机游览</figcaption>
+    </figure>
+
+    <section aria-labelledby="demo">
+      <h2 id="demo">校园漫游演示</h2>
+      <figure>
+        <video class="campus-video" controls playsinline preload="none" width="1440" height="858" poster="./assets/campus/demo-poster.webp" aria-label="北理工三维校园漫游录屏">
+          <source src="./assets/campus/demo.mp4" type="video/mp4">
+          当前浏览器无法播放此视频。
+        </video>
+        <figcaption>展示该系统的交互功能。</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="scene">
+      <h2 id="scene">场景建模与空间坐标统一</h2>
+      <p>根据校园地图和卫星地图确定建筑位置与比例，使用实景照片校正外观，利用智能体辅助，再用 Three.js 参数化组合楼体、道路、围栏和植被。对体育馆的屋顶轮廓、中教的窗墙、中心花园的台阶和步道分别建模，尺寸和布局可从参数迭代。</p>
+      <p>场景按校园区域分组，将建筑、道路和植被都映射到同一坐标系。建筑位置与场景语义辅助相机定位、碰撞检测、目的地查询和小地图投影。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/campus/landmark.webp" alt="自由相机俯瞰中心花园的纪念景观、步道和教学楼" width="1600" height="875" loading="lazy">
+          <figcaption>使用自由相机俯瞰中心花园，呈现地标、步道与楼体的空间关系。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/campus/arrival.webp" alt="角色降落到中心教学楼附近，进入第三人称视角" width="1600" height="875" loading="lazy">
+          <figcaption>选择区域并降落后，可以在同一个场景中切换到第三人称漫游。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="navigation">
+      <h2 id="navigation">道路优先的 A* 导航</h2>
+      <p>用户可使用自然语言输入目的地，系统会在步长为 2 米的网格上搜索步行路线。代价函数综合移动距离与地表通行成本，让路径优先沿道路和人行道规划。同时，建筑、围网等对象会影响通行判断，对角移动时同时检查相邻的两个正交网格，避免路线抄过建筑边角。</p>
+      <p>用户查询目的地后，界面在场景中绘制路线，并在小地图上提供位置参考。角色靠近建筑时触发信息面板，到达目标后显示提醒。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/campus/navigation.webp" alt="角色沿地面蓝色导航标记行走，右侧显示建筑介绍" width="1600" height="875" loading="lazy">
+          <figcaption>地面箭头提示步行方向，右侧面板显示附近建筑的信息。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/campus/minimap.webp" alt="漫游场景上展开的校园地图，显示道路和建筑布局" width="1600" height="875" loading="lazy">
+          <figcaption>展开小地图后，可从平面布局确认当前位置和周边目的地。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="rendering">
+      <h2 id="rendering">动态环境与实时渲染</h2>
+      <p>昼夜状态联动天空、雾、灯光和窗户自发光。季节切换调整植被表现，秋季落叶在着色器中按实例参数运动，并根据漫游模式和相机附近是否有树决定是否显示。</p>
+      <p>
+        系统也考虑了性能优化的问题，设置了流程、标准、精细三级性能选择。性能优化方法如下：
+      </p>
+      <ul>
+        <li><strong>减少绘制调用。</strong> 树叶、枝条等重复部件用 InstancedMesh 共享几何和材质。静态物件按空间分块合批，兼顾批处理与可见性裁剪。</li>
+        <li><strong>稳定切换细节。</strong> 树木按相机距离使用三级 LOD。标准画质的两个距离阈值约为 110 米和 350 米，并使用 15% 的滞回区间减少临界距离处的重复切换。</li>
+        <li><strong>按需更新光影。</strong> 场景静止时复用阴影，运动或状态变化时按画质设置刷新。夜间只激活焦点附近的道路灯，着色器跳过有效范围外的点光源计算。</li>
+      </ul>
+      <p>
+        系统还有摄影功能。借助构图网格和可调焦距拍摄照片并保存。
+      </p>
+      <figure>
+        <img src="./assets/campus/photo-mode.webp" alt="校园中心花园自由相机画面，底部显示摄影模式控制栏" width="1600" height="875" loading="lazy">
+        <figcaption>摄影模式可隐藏角色，调整视野和相机高度，并用构图网格取景。</figcaption>
+      </figure>
+    </section>
+
+    <section class="campus-environment" aria-labelledby="environment">
+      <h2 id="environment">昼夜与四季切换</h2>
+      <h3>同一视角下的昼夜</h3>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/campus/白天.png" alt="白天的中心花园与植被" width="1280" height="720" loading="lazy">
+          <figcaption>白天。可观察树冠、草地与道路的颜色和阴影。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/campus/黑天.png" alt="夜间的中心花园，环境亮度下降，附近灯光点亮" width="1280" height="720" loading="lazy">
+          <figcaption>夜晚。环境光变暗，路灯与建筑变亮。</figcaption>
+        </figure>
+      </div>
+      <h3 class="campus-season-heading">四季对照</h3>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/campus/environment-spring.webp" alt="中心花园的春季场景" width="1280" height="720" loading="lazy">
+          <figcaption>春季。树冠和草地呈现较浅的绿色。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/campus/environment-summer.webp" alt="中心花园的夏季场景" width="1280" height="720" loading="lazy">
+          <figcaption>夏季。树冠和地面变成更浓郁的绿色。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/campus/environment-autumn.webp" alt="秋季树冠转黄，落叶从树冠飘到步道上方" width="1280" height="720" loading="lazy">
+          <figcaption>秋季。树冠转黄，角色靠近树木时可以看到飘落的叶片。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/campus/environment-winter.webp" alt="中心花园的冬季场景" width="1280" height="720" loading="lazy">
+          <figcaption>冬季。植被变稀疏，地面切换为偏冷的色调。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="agents">
+      <h2 id="agents">智能体辅助开发</h2>
+      <p>我使用 gpt6.1sol 把开发任务分成三类智能体角色。每类都有明确的输入和产出，修改会在同一个 Three.js 场景中集成和验证。</p>
+      <dl class="campus-agent-roles">
+        <div>
+          <dt>场景建模智能体</dt>
+          <dd>根据校园地图、建筑照片和尺度要求，把屋顶轮廓、窗墙节奏、道路、围栏和植被拆成可调参数，生成建筑与景观模块。模块保留位置、尺度和语义信息，供导航与交互复用。</dd>
+        </div>
+        <div>
+          <dt>交互开发智能体</dt>
+          <dd>在建模结果上实现角色漫游、相机切换、A* 导航和信息面板。它把步行网格、建筑触发区和小地图投影接到同一套世界坐标，同时负责昼夜四季和摄影模式的界面逻辑。</dd>
+        </div>
+        <div>
+          <dt>检查与反馈智能体</dt>
+          <dd>用运行截图、复现步骤和测试结果定位穿模、异常绕行、灯光和树木 LOD 跳变，给出修改建议，并在修复后复跑对应测试。</dd>
+        </div>
+      </dl>
+      <h3>三类角色如何交接</h3>
+      <p>以检查围栏开口的导航为例，建模角色先提供围栏和入口的空间位置，交互角色把它们用于步行网格的通行判断。检查角色验证路线是否走合法入口，并区分问题来自几何位置还是通行判断，再把复现步骤交回对应角色修正。修改后复查围栏开口、建筑绕行和道路优先，确认其他路线仍然合理。</p>
+      <p>我负责筛选参考资料、核对建筑朝向和比例，以及根据实际漫游体验决定视觉效果、交互应用与性能取舍。最后结合截图、运行体验和自动化测试验收。</p>
+    </section>
+
+    <p class="project-end"><a class="switch" href="./index.html#robot-bench">返回机器人工作台</a></p>
+  </main>
+</body>
+</html>

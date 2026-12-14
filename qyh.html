@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="第十五届全运会开闭幕式仿真项目，展示台型、小车、人群队形和残特奥会闭幕式座椅布局。">
+  <meta name="theme-color" content="#252d27">
+  <title>第十五届全运会开闭幕式仿真｜陈松宇</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page qyh-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#sand-table">返回沙盘</a>
+    </nav>
+    <header>
+      <p class="project-meta">2025 · 数字表演与仿真北京市重点实验室</p>
+      <h1>第十五届全运会开闭幕式仿真</h1>
+      <p class="project-lead">我参与了台型仿真、科技节目小车预演、节目人群点位调度及数据保障，以及残特奥会闭幕式座椅布局仿真。主要负责以下工作：
+        <br>1、辅助导演设计预演舞台效果并将台型数据导入现场升降台及威亚硬件设备，节省现场调试时间。
+        <br>2、设计实现系统预演科技节目效果，形成小车每隔6帧的数据表并导入煜禾森小车中，节省科技公司开发测试时间并辅助导演快速查看和调整节目效果。
+        <br>3、进行人群调度仿真，形成运动员入场式及暖场节目队形点位数据，让每个演员知道自己下一刻应该怎么运动，辅助导演排练并节省现场调度时间。
+        <br>4、预演残特奥会座椅设计和布置方案，提供相应数据支撑，节省现场布置时间。</p>
+    </header>
+    <figure class="qyh-cover">
+      <img src="./assets/qyh/视频投影功能.png" alt="全运会舞台上地屏与吊屏同步显示媒体画面的仿真预览">
+    </figure>
+
+    <section aria-labelledby="stage">
+      <h2 id="stage">台型仿真</h2>
+      <p>舞台预演要同时看地面与空中装置怎么运动，怎么配合，舞台效果怎么设计等，同时模拟主席台相机视角与分镜头视角画面。项目用 Unreal Engine 蓝图区分单装置和总控：静态表配置升降台、吊屏的位置与初始状态，动态表按节目段驱动装置到达目标高度、位置或角度。</p>
+      <p>装置升降和舞台翻转可按给定速度或时长配置。升降台以加速、匀速、减速三段描述运动，符合物理规律。吊屏支持横向和竖向移动。图片和视频也按段落配表播放，可在同一场景中检查装置动作与画面变化。</p>
+      <div class="qyh-grid">
+        <figure><img src="./assets/qyh/台型.png" alt="舞台台型与带编号的吊屏" loading="lazy"><figcaption>台型布局。通过编号对照舞台装置与配置表。</figcaption></figure>
+        <figure><img src="./assets/qyh/台型.jpg" alt="带年份画面的舞台地屏与蓝色编号吊屏" loading="lazy"><figcaption>台型预演。地屏画面与不同高度的吊屏同场展示。</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="cars">
+      <h2 id="cars">科技节目小车预演</h2>
+      <p>系统把队形帧、行进时间和停留时间写入表格，支持点对点移动和样条路线。场景中给每辆车显示与节目对应的编号，便于从俯视画面核对单车路线。</p>
+      <p>把 3ds Max 动画通过 Datasmith 导入 Unreal Engine，在 Sequencer 中按帧间隔读取每辆车的平面坐标和朝向，统一坐标系后导出轨迹表。节目编排更新后，可以沿用同一套取数流程重新生成数据。</p>
+      <p>
+        系统导出的数据按照科技公司智能小车所需的数据格式提供给公司技术人员，直接驱动小车按照规定时间点位和路线运动。大大节省了科技公司技术调试和排练的时间，辅助导演快速迭代并验证创意需求。
+      </p>
+        <figure>
+          <video controls playsinline preload="none" poster="./assets/qyh/cars-poster.webp" src="./assets/qyh/小车.mp4" style="aspect-ratio: 1630 / 1244" aria-label="科技节目小车预演视频"></video>
+          <figcaption>小车运动预演录屏。</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" poster="./assets/qyh/cars-live-poster.webp" src="./assets/qyh/cars-live.mp4" style="aspect-ratio: 16 / 9" aria-label="科技节目小车现场演出视频"></video>
+          <figcaption><strong>现场最终效果</strong>。与上方的仿真录屏对照，可查看小车编队在正式演出中的呈现。</figcaption>
+        </figure>
+      <div class="qyh-grid">
+        <figure><img src="./assets/qyh/小车1.png" alt="小车在场地中央形成一组队形" loading="lazy"><figcaption>导演创意的队形一。</figcaption></figure>
+        <figure><img src="./assets/qyh/小车3.png" alt="小车在场地中切换为另一组队形" loading="lazy"><figcaption>预演中的队形二。</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="crowd">
+      <h2 id="crowd">节目人群点位调度</h2>
+      <p>《共同家园》和《暖场》复用了与小车点位系统相同的编队移动逻辑。把各段队形配置为点位表，在引擎里用蓝图和表格设置人员移动和队形切换，再从全场视角检查点位、路线和编队变化。</p>
+      <p>系统将生成队形点位表和每个演员的运动数据，并最终形成预演视频，方便分别核对具体站位与整体舞台效果。</p>
+      <div class="qyh-video-stack">
+        <figure>
+          <video controls playsinline preload="none" poster="./assets/qyh/shared-home-poster.webp" src="./assets/qyh/共同家园.mp4" style="aspect-ratio: 960 / 464" aria-label="共同家园人群队形预演"></video>
+          <figcaption><strong>《共同家园》节目（运动员入场仪式）</strong>。从全场视角查看人群在不同段落之间移动、切换队形的效果。</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" poster="./assets/qyh/warmup-poster.webp" src="./assets/qyh/暖场.mp4" style="aspect-ratio: 960 / 544" aria-label="暖场人群队形预演"></video>
+          <figcaption><strong>《暖场》节目</strong>。从俯视视角检查点位移动和队形变化。</figcaption>
+        </figure>
+      </div>
+      <div class="qyh-grid">
+        <figure><img src="./assets/qyh/暖场.png" alt="从场馆上方俯瞰暖场人群队形" loading="lazy"><figcaption>暖场节目俯视图。</figcaption></figure>
+        <figure><img src="./assets/qyh/运动员入场.png" alt="俯视角下的运动员入场编队" loading="lazy"><figcaption>运动员入场点位与队列预览。</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="seating">
+      <h2 id="seating">残特奥会闭幕式座椅仿真</h2>
+      <p>座椅、圆桌和轮椅位置共同构成海浪形布局。弧形座椅由 Unreal Engine 样条网格生成，可以直接调整曲线，并用样条长度核对厂家的长度上限。</p>
+      <p>编辑器工具可批量生成实例，并关联布局管理和数据记录模块。配表方案支持按位置、旋转批量摆放和记录数据。定型后，也可把整套座椅布局保存为舞台子关卡，便于在同一场地中切换和对照不同版本。</p>
+        <figure><img src="./assets/qyh/残闭椅子2.jpg" alt="场馆舞台两侧的海浪形座椅布局" loading="lazy"><figcaption>残特奥会闭幕式座椅布局预览。</figcaption></figure>
+    </section>
+
+    <p class="project-end"><a class="switch" href="./index.html#sand-table">返回沙盘</a></p>
+  </main>
+</body>
+</html>

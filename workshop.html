@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="陈松宇的高铁维修车间数字孪生项目，展示排程与报警、工位地图、参数化运输和虚拟人动作原型。">
+  <meta name="theme-color" content="#252d27">
+  <title>高铁维修车间数字孪生｜陈松宇</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page qyh-page workshop-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#sand-table">返回沙盘</a>
+    </nav>
+    <header>
+      <p class="project-meta">2026 · 工业仿真原型 · Unreal Engine / Blueprint / C++</p>
+      <h1>高铁维修车间数字孪生</h1>
+      <p class="project-lead">在 Unreal Engine 中预演高铁检修任务。我开发和验证了任务排程、仿真时钟、报警处理、工位状态地图、参数化运输、人员操作动作孪生等功能。操作人员可以从总控台查看进度和异常，再切到对应工位确认现场状态。</p>
+    </header>
+    <figure>
+      <img src="./assets/workshop/封面.png" alt="虚拟车间总览界面，中间是工位地图，两侧展示状态和监测信息" width="1477" height="859">
+      <figcaption>车间总览。中间是工位地图，两侧展示运行状态和监测信息。</figcaption>
+    </figure>
+
+    <section aria-labelledby="schedule">
+      <h2 id="schedule">排程任务与报警处理</h2>
+      <p>外部排程通过 HTTP 接收，CSV 经解析和校验后进入运行时 DataTable。任务、对象、路线和工位通过各自的 ID 关联，由同一个仿真时钟决定何时启动任务。总控台用 C++ 桥接 UMG 和现有蓝图管理模块，可以暂停、变速并重置整次预演。</p>
+      <p>运输对象的距离低于设定安全阈值时，仿真暂停并显示报警。同一对象组合的重复检测会合并记录，确认排除隐患后可以继续预演。重置时同时恢复仿真时钟、任务和对象位置，便于从相同起点复查。报警、工位和路线记录数据可导出为 CSV。</p>
+      <figure>
+        <a href="./assets/workshop/排程任务与报警.jpg"><img src="./assets/workshop/排程任务与报警.jpg" alt="车间总控界面，左侧为排程任务，中央为三维车间，右侧为报警区" width="2800" height="1260" loading="lazy"></a>
+        <figcaption>左侧查看排程任务，中间观察场景运行，右侧查看和处理报警。</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="transport">
+      <h2 id="transport">三类参数化运输</h2>
+      <p>运输任务使用统一的起止工位配置，执行时按设备类型选择路径。AGV 在 NavMesh 上寻路并生成可跟随的样条路线，遇到潜在冲突时等待。地线运输按已布设的节点网络运行，只有少量节点可以转弯，路线也通过自动规划实现。天车则沿轨道执行起吊、横移和落放。</p>
+      <div class="qyh-grid transport-gallery">
+        <figure>
+          <img src="./assets/workshop/transport-modes.png" alt="同一布局内展示不同类型运输设备路径的车间仿真示意" loading="lazy">
+          <figcaption>运输模式概览。不同设备共用任务入口蓝图，各自遵循地面、地线或天车轨道约束。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/workshop/navmesh.png" alt="Unreal Engine 视口内以绿色显示可通行导航区域" loading="lazy">
+          <figcaption>NavMesh 调试视图。绿色区域用于检查 AGV 可通行范围。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="stations">
+      <h2 id="stations">工位状态与相机跟随</h2>
+      <p>工位地图按工位 ID 读取场景中的状态，用颜色区分空闲、占用、加工、暂停、报警和完工后仍占用。点击工位即可切换到对应相机。</p>
+      <p>同一仿真时刻如果既有运输到站、又有加工开工，系统先写入到站占用，再写入加工状态。网页手动干预时，该任务转入手动控制，模拟工人操作平板的逻辑，其余任务仍按排程运行。地图统一读取工位的当前状态。</p>
+      <figure>
+        <img src="./assets/workshop/control-panel.png" alt="车间总控界面中的三维车间视角和工位信息" width="1920" height="1032" loading="lazy">
+        <figcaption>总控界面中的车间视角，可结合工位信息查看设备与现场状态。</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="pose">
+      <h2 id="pose">虚拟人动作孪生原型</h2>
+      <p>为监测工人在摄像头拍摄下操作是否安全，实现了动作孪生的功能。在独立测试场景中，Python 侧用 MediaPipe 提取人体关键点，经 UDP 实时传入 UE，再由插件驱动虚拟角色。录制视频素材也可先提取为 JSON 动作文件，在引擎里回放。</p>
+      <p>四张图并排对照摄像头输入和引擎内的角色表现。点击图片可以放大看姿态与关键点。</p>
+      <div class="qyh-grid">
+        <figure>
+          <a href="./assets/workshop/虚拟人动作孪生1.png"><img src="./assets/workshop/虚拟人动作孪生1.png" alt="摄像头画面中的抬臂姿势和 UE 角色预览" width="1858" height="1048" loading="lazy"></a>
+          <figcaption>抬臂。对照双臂抬起时的关键点和角色姿态。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/workshop/虚拟人动作孪生2.png"><img src="./assets/workshop/虚拟人动作孪生2.png" alt="摄像头画面中的转身姿势和 UE 角色预览" width="1872" height="1051" loading="lazy"></a>
+          <figcaption>转身。对照人物转身前后，角色朝向如何变化。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/workshop/虚拟人动作孪生3.png"><img src="./assets/workshop/虚拟人动作孪生3.png" alt="摄像头输入的下蹲姿势和 UE 角色下蹲预览" width="1867" height="1039" loading="lazy"></a>
+          <figcaption>下蹲。观察膝、髋弯曲时角色的整体姿态。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/workshop/虚拟人动作孪生4.png"><img src="./assets/workshop/虚拟人动作孪生4.png" alt="近景摄像头画面显示手部关键点，旁边为 UE 角色视口" width="1870" height="1039" loading="lazy"></a>
+          <figcaption>手部近景。右侧显示手部关键点检测，左侧保留 UE 角色视口。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <p class="project-end"><a class="switch" href="./index.html#sand-table">返回沙盘</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="陈松宇，北京理工大学计算机直博生。三维交互、虚拟仿真、智能体与计算机视觉作品集。">
+  <meta name="theme-color" content="#252d27">
+  <title>陈松宇的个人主页</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="wordmark" href="#lab">陈松宇 <small lang="en">Songyu Chen</small></a>
+    <a class="switch" id="mode" href="#lab-3d">三维浏览</a>
+  </header>
+  <main>
+    <section id="lab" class="lab" aria-labelledby="lab-title">
+      <div class="intro">
+        <div><h1 id="lab-title">陈松宇的个人主页</h1><p>北京理工大学 · 计算机科学与技术直博生</p></div>
+        <p class="instructions" id="controls">点击地板移动，点击物件查看项目。<br><span>键盘：WASD / 方向键移动，E 查看附近物件</span></p>
+      </div>
+      <div class="room" id="room" tabindex="0" role="group" aria-label="可漫游的实验室" aria-describedby="controls">
+        <canvas id="floor" width="960" height="590" aria-hidden="true"></canvas>
+        <button class="prop" style="--x:24%;--y:20%" data-scene="screening" data-spot="24,35">投影墙</button>
+        <button class="prop" style="--x:51%;--y:20%" data-scene="board" data-spot="51,35">当前研究</button>
+        <button class="prop" id="robot-bench" style="--x:77%;--y:22%" data-scene="robot" data-spot="77,36">世界模型与智能体相关</button>
+        <button class="prop" id="camera-bench" style="--x:18%;--y:54%" data-scene="camera" data-spot="30,61">计算机视觉相关</button>
+        <button class="prop" id="sand-table" style="--x:50%;--y:55%" data-scene="model" data-spot="50,70">虚拟现实与数字孪生相关</button>
+        <button class="prop" style="--x:82%;--y:54%" data-scene="terminal" data-spot="70,63">技术栈</button>
+        <button class="prop" style="--x:21%;--y:79%" data-scene="files" data-spot="33,82">个人档案柜</button>
+        <button class="prop" style="--x:78%;--y:80%" data-scene="notice" data-spot="67,83">研究兴趣</button>
+        <span class="visitor" id="visitor" aria-hidden="true"><i></i></span>
+      </div>
+      <p class="nearby" id="nearby">从门口出发，看看桌上放了什么。</p>
+    </section>
+    <section id="lab-3d" class="lab-three" aria-labelledby="lab-three-title" hidden>
+      <div class="intro">
+        <h1 id="lab-three-title">三维实验室</h1>
+        <p class="instructions" id="lab-three-guide">用 WASD、方向键或屏幕按键移动。拖动环顾，点击物件或对准后按 E 查看。</p>
+      </div>
+      <div class="lab-three-stage" id="lab-three-stage" aria-describedby="lab-three-guide">
+        <div class="lab-three-labels" id="lab-three-labels" role="group" aria-label="实验室物件"></div>
+        <span class="lab-three-crosshair" aria-hidden="true"></span>
+        <div class="lab-three-walk" id="lab-three-walk" role="group" aria-label="第一人称移动">
+          <button data-walk="w" aria-label="前进">↑</button>
+          <button data-walk="a" aria-label="向左移动">←</button>
+          <button data-walk="s" aria-label="后退">↓</button>
+          <button data-walk="d" aria-label="向右移动">→</button>
+        </div>
+        <p class="lab-three-status" id="lab-three-status" role="status">正在加载三维场景…</p>
+      </div>
+    </section>
+    <section id="browse" class="browse" aria-labelledby="browse-title">
+      <h1 id="browse-title" tabindex="-1">项目与经历</h1>
+      <p>北京理工大学计算机科学与技术直博生，关注三维交互、虚拟仿真、多模态与智能体。</p>
+      <div id="index"></div>
+    </section>
+    <noscript><p>启用 JavaScript 可浏览实验室和项目。联系邮箱：<a href="mailto:sychen2004@163.com">sychen2004@163.com</a></p></noscript>
+  </main>
+  <dialog id="scene" aria-labelledby="scene-title">
+    <div class="scene-bar"><h2 id="scene-title"></h2><form method="dialog"><button class="switch" id="close-scene">返回</button></form></div>
+    <div id="scene-content"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="陈松宇的本科毕业设计，展示从图像生成三维网格、点云语义分割及 Unreal Engine 展示验证。">
+  <meta name="theme-color" content="#252d27">
+  <title>本科毕设｜陈松宇</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page thesis-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#sand-table">返回沙盘</a>
+    </nav>
+    <header>
+      <p class="project-meta">2026 · 北京理工大学计算机学院 · 本科毕业设计</p>
+      <h1>面向仿真训练的装备智能化建模流程研究与系统实现</h1>
+      <p class="project-lead">随着虚拟仿真、数字孪生和虚拟现实技术的发展，仿真训练对于三维装备资源的需求越来越高。但传统装备建模主要依赖人工建模和人工优化，存在周期长、成本高、迭代慢的问题。近年来，AIGC三维生成技术虽然能够快速生成模型，但通常缺乏明确的结构语义，难以直接支持部件级编辑和复用。
+      <br>因此，本文希望探索一种融合AIGC生成、结构化分割与参数化编辑的装备智能化建模流程，实现从二维图像到结构化三维装备模型的自动化构建。</p>
+      <div class="thesis-actions" aria-label="论文附件">
+        <a class="switch" href="./assets/thesis/thesis.pdf" target="_blank" rel="noopener">阅读论文</a>
+      </div>
+    </header>
+
+    <section aria-labelledby="generation">
+      <h2 id="generation">从二维照片生成三维外观</h2>
+      <p>单张照片看不到背面和部分侧面，直接生成的粗模容易缺失这些结构。我把生成拆成四步，每一步分别解决输入干扰、初始几何、视角不足和细节恢复的问题。</p>
+      <div class="thesis-grid">
+      <figure><a href="./assets/thesis/生成-1.png"><img src="./assets/thesis/生成-1.png" alt="原始照片、前景掩码与标准化输入" loading="lazy"></a><figcaption>前景提取。用 SAM3 分离目标和背景，再标准化图像，得到供三维生成使用的输入。</figcaption></figure>
+      <figure><a href="./assets/thesis/生成-2.png"><img src="./assets/thesis/生成-2.png" alt="TripoSR、InstantMesh 和 TRELLIS 的粗模对比" loading="lazy"></a><figcaption>粗模生成。比较 TripoSR、InstantMesh 和 TRELLIS 的输出后，采用 TRELLIS 生成初始网格。</figcaption></figure>
+      <figure><a href="./assets/thesis/生成-3.png"><img src="./assets/thesis/生成-3.png" alt="单张标准化图片与生成的多视角图片" loading="lazy"></a><figcaption>多视图增强。用 Zero123++ 补充其他视角，为单张照片看不到的区域提供参考。</figcaption></figure>
+      <figure><a href="./assets/thesis/生成-4.png"><img src="./assets/thesis/生成-4.png" alt="粗模与细化后模型的外观对比" loading="lazy"></a><figcaption>模型细化。用 UltraShape 1.0 细化粗模，改善外观完整性和细节。</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="segmentation">
+      <h2 id="segmentation">把整体网格拆成可独立编辑的部件</h2>
+      <p>目前没有针对装备模型的部件化分割算法，所以本文自行构建了坦克装备数据集进行数据训练。我整理了 <strong>31 个模型样本</strong>，按五类外观部件标注。每个采样点保存三维坐标、法向量和类别标签。</p>
+      <figure><a href="./assets/thesis/分割-1.png"><img src="./assets/thesis/分割-1.png" alt="完整网格、标注后的网格与采样点云" loading="lazy"></a><figcaption>数据准备。对已标注网格采样，估计法向量并统一尺度，得到用于训练的点云。</figcaption></figure>
+      <figure><a href="./assets/thesis/分割-2.png"><img src="./assets/thesis/分割-2.png" alt="PointNet++ 的局部特征提取与点级预测流程" loading="lazy"></a><figcaption>点级预测。PointNet++ 先提取局部几何特征，再把语义信息传回各个采样点。训练时加入旋转、缩放和扰动。</figcaption></figure>
+      <figure><a href="./assets/thesis/分割-3.png"><img src="./assets/thesis/分割-3.png" alt="点云标签通过近邻投票映射到网格顶点" loading="lazy"></a><figcaption>网格回映射。根据附近点的类别给网格顶点投票，再用顶点标签确定面片类别。导出的部件可单独显示、调整或更换材质。</figcaption></figure>
+    </section>
+
+    <section aria-labelledby="results">
+      <h2 id="results">实验对比</h2>
+      <h3>生成步数与分割效果</h3>
+      <p>在本次 TRELLIS 对照中，12 步和 30 步的粗模较常被评为最佳或次佳。PointNet++ 的训练损失逐步下降，训练与测试准确率均达到约 95%。部分样例的部件交界处仍需人工修正。</p>
+      <figure><a href="./assets/thesis/实验-1.png"><img src="./assets/thesis/实验-1.png" alt="同一组输入在五种采样步数下得到的粗模对比" loading="lazy"></a><figcaption>同一个输入在不同采样步数下的粗模，重点比较整体轮廓和外观完整性。</figcaption></figure>
+      <div class="thesis-grid">
+      <figure><a href="./assets/thesis/实验2-1.png"><img src="./assets/thesis/实验2-1.png" alt="训练损失随训练轮数下降" loading="lazy"></a><figcaption>训练损失曲线。</figcaption></figure>
+      <figure><a href="./assets/thesis/实验2-2.png"><img src="./assets/thesis/实验2-2.png" alt="训练集与测试集准确率随训练轮数上升" loading="lazy"></a><figcaption>训练集与测试集准确率曲线。</figcaption></figure>
+      </div>
+      <figure><a href="./assets/thesis/实验-3.png"><img src="./assets/thesis/实验-3.png" alt="多组测试图像、粗模与彩色部件分割结果" loading="lazy"></a><figcaption>每组从左到右为输入图像、三维粗模和部件分割结果。颜色对应部件标签。可以看到模型泛化性较好，对于不同种类坦克均能较准确地实现自动化分割。</figcaption></figure>
+      <h3>人工制作、直接生成与混合流程</h3>
+      <p>在答辩所示样例中，生成阶段从人工建模的 <strong>360 分钟</strong>降至 <strong>240.8 分钟</strong>。直接 AI 生成粗模约用 0.5 分钟，但后续部件编辑需要额外处理。分割阶段含人工修正与导出，混合流程用时 <strong>7 分钟</strong>，人工分割用时 <strong>51 分钟</strong>。耗时随样例、硬件和人工修整量变化。</p>
+      <div class="thesis-grid">
+      <figure><a href="./assets/thesis/实验4-1.png"><img src="./assets/thesis/实验4-1.png" alt="三种建模方式的生成阶段雷达图" loading="lazy"></a><figcaption>生成阶段比较。雷达图为一些技术美术人员的主观评分。</figcaption></figure>
+      <figure><a href="./assets/thesis/实验4-2.png"><img src="./assets/thesis/实验4-2.png" alt="三种分割方式的部件编辑效果雷达图" loading="lazy"></a><figcaption>分割阶段比较。雷达图为一些技术美术人员的主观评分。</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="engine">
+      <h2 id="engine">Unreal Engine 展示与资源测试</h2>
+      <p>我将三种建模方式产出的资产导入同一 Unreal Engine 场景，分别记录模型资源和实时渲染性能。</p>
+      <div class="thesis-table" role="region" aria-labelledby="resource-table" tabindex="0">
+        <table>
+          <caption id="resource-table">导入 UE 后的模型资源统计</caption>
+          <thead><tr><th scope="col">建模方式</th><th scope="col">测试对象</th><th scope="col">顶点数</th><th scope="col">面片数</th><th scope="col">材质槽数量</th><th scope="col">文件大小</th><th scope="col">正常导入</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">传统人工建模</th><td>坦克 99B</td><td>271,064</td><td>494,684</td><td>5</td><td>66.5 MB</td><td>是</td></tr>
+            <tr><th scope="row">AI 直接建模</th><td>坦克 99B</td><td>32,456</td><td>11,281</td><td>5</td><td>2.6 MB</td><td>是</td></tr>
+            <tr class="thesis-highlight"><th scope="row">本文建模流程</th><td>坦克 99B</td><td>544,248</td><td>189,188</td><td>5</td><td>24.4 MB</td><td>是</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="thesis-reading"><strong>资源占用。</strong>三种资产都正常导入，材质槽数量均为 5。与传统人工建模相比，本文样例的面片数和文件大小分别为其 <strong>38.24%</strong> 和 <strong>36.69%</strong>，但顶点数更高。AI 直接生成的文件最小，部件级编辑仍需额外处理。</p>
+      <div class="thesis-table" role="region" aria-labelledby="runtime-table" tabindex="0">
+        <table>
+          <caption id="runtime-table">导入 UE 后的运行性能统计</caption>
+          <thead><tr><th scope="col">建模方式</th><th scope="col">测试对象</th><th scope="col">平均 FPS</th><th scope="col">帧时间（ms）</th><th scope="col">Game（ms）</th><th scope="col">Draw（ms）</th><th scope="col">GPU（ms）</th><th scope="col">Draw Calls</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">传统人工建模</th><td>坦克 99B</td><td>118.28</td><td>8.45</td><td>7.25</td><td>6.45</td><td>4.64</td><td>417</td></tr>
+            <tr><th scope="row">AI 直接建模</th><td>坦克 99B</td><td>117.67</td><td>8.50</td><td>7.26</td><td>6.76</td><td>5.21</td><td>416</td></tr>
+            <tr class="thesis-highlight"><th scope="row">本文建模流程</th><td>坦克 99B</td><td>118.62</td><td>8.43</td><td>7.05</td><td>6.31</td><td>4.62</td><td>409</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="thesis-reading"><strong>运行表现。</strong>本文样例在这次对比中获得最高平均帧率（118.62 FPS）和最低帧时间（8.43 ms）。三组结果差距很小，最高与最低平均帧率相差 0.95 FPS。这组数据说明在该场景中，部件化资产保持了相近的实时表现。</p>
+      <h3>同场景画面对照</h3>
+      <div class="thesis-grid">
+      <figure><a href="./assets/thesis/实验-5-ue_yangshi.png"><img src="./assets/thesis/实验-5-ue_yangshi.png" alt="央视直播画面中的两个镜头" loading="lazy"></a><figcaption>现场转播画面，作为场景外观参考。</figcaption></figure>
+      <figure><a href="./assets/thesis/实验-5-ue_ai2.png"><img src="./assets/thesis/实验-5-ue_ai2.png" alt="直接 AI 生成资产在引擎中的两个视角" loading="lazy"></a><figcaption>AI 直接生成的资产。</figcaption></figure>
+      <figure><a href="./assets/thesis/实验-5-ue_manual.png"><img src="./assets/thesis/实验-5-ue_manual.png" alt="人工建模资产在引擎中的两个视角" loading="lazy"></a><figcaption>人工建模资产。</figcaption></figure>
+      <figure><a href="./assets/thesis/实验-5-ue_this2.png"><img src="./assets/thesis/实验-5-ue_this2.png" alt="混合流程资产在引擎中的两个视角" loading="lazy"></a><figcaption>本系统混合流程产出的部件化资产。</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="prototype">
+      <h2 id="prototype">系统集成</h2>
+      <p>原型把图像预处理、粗模生成、多视图增强和模型细化、部件分割、参数化编辑放在同一套流程里。生成后可以预览分割结果，选中部件调整几何参数，再导出模型供场景使用。</p>
+      <div class="thesis-grid prototype-grid">
+        <figure>
+          <a href="./assets/thesis/prototype-input.png"><img src="./assets/thesis/prototype-input.png" alt="图像输入与目标提取界面" width="517" height="292" loading="lazy"></a>
+          <figcaption><strong>图像输入与目标提取</strong>界面显示前景掩码、去背景图和标准化输入图。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/thesis/prototype-coarse.png"><img src="./assets/thesis/prototype-coarse.png" alt="粗模生成界面" width="517" height="292" loading="lazy"></a>
+          <figcaption><strong>粗模生成</strong>根据输入图像生成初始三维网格，提供模型预览。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/thesis/prototype-views.png"><img src="./assets/thesis/prototype-views.png" alt="多视角扩展界面" width="517" height="292" loading="lazy"></a>
+          <figcaption><strong>多视角扩展</strong>预览多个生成视角，补充单张照片看不到的侧面和背面参考。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/thesis/prototype-refinement.png"><img src="./assets/thesis/prototype-refinement.png" alt="模型细化界面" width="517" height="292" loading="lazy"></a>
+          <figcaption><strong>模型细化</strong>用多视角参考进一步细化粗模，并在界面中检查外观。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/thesis/prototype-segmentation.png"><img src="./assets/thesis/prototype-segmentation.png" alt="部件分割与部件导出界面" width="517" height="292" loading="lazy"></a>
+          <figcaption><strong>部件分割与部件导出</strong>预览分割后的模型，并将部件导出为可独立使用的三维资产。</figcaption>
+        </figure>
+        <figure>
+          <a href="./assets/thesis/prototype-editing.png"><img src="./assets/thesis/prototype-editing.png" alt="参数化编辑与 AI 辅助修改界面" width="517" height="292" loading="lazy"></a>
+          <figcaption><strong>参数化编辑与 AI 辅助修改</strong>选中部件后可调整几何参数，界面并排显示修改前后的预览。</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <video class="defense-video" controls playsinline preload="none" poster="./assets/thesis/defense-poster.webp" aria-label="本科毕业设计答辩视频">
+          <source src="./assets/thesis/答辩加速.mp4" type="video/mp4">
+        </video>
+        <figcaption>本文将所研究方法集成为一体化工具原型，方便非专业技术美术人员快速建模可应用的三维资产。</figcaption>
+      </figure>
+      <p class="thesis-reading"><strong>当前限制。</strong>复杂外观和部件边界仍需要人工检查。拓扑、UV 和大规模场景性能还有优化空间。</p>
+    </section>
+
+    <p class="project-end"><a class="switch" href="./index.html#sand-table">返回沙盘</a></p>
+  </main>
+</body>
+</html>

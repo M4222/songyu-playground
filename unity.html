@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Unity XR 密室逃脱课程项目">
+  <meta name="theme-color" content="#252d27">
+  <title>Unity VR 密室逃脱游戏</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page qyh-page unity-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#sand-table">返回沙盘</a>
+    </nav>
+    <header>
+      <p class="project-meta">虚拟现实解谜游戏 · Unity / C# / XR Interaction Toolkit</p>
+      <h1>Unity VR 密室逃脱游戏</h1>
+      <p class="project-lead">玩家循着 Clara 失踪的线索，依次探索客厅、卧室和地下室，最终决定是否关闭「虚拟母爱系统」。使用unity与虚拟手柄，利用光线、旋律和剧情选择设计不同的 VR 交互。</p>
+    </header>
+
+    <section aria-labelledby="living">
+      <h2 id="living">第一间 · 客厅</h2>
+      <p>客厅用颜色线索串起手电筒、密码箱和两把钥匙。玩家可以抓取手电筒、用光照寻找隐藏线索，再用 XR 键盘输入密码。集齐两把钥匙后，出口门才会解锁。</p>
+      <p>搭建客厅场景，实现物件拾取、密码校验和门的解锁条件，也在帮助面板中接入 DeepSeek API。玩家用 XR 键盘提交问题后，Unity 发出请求并在界面上显示提示。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/unity/living.webp" alt="玩家拿起手电筒在客厅内寻找线索" width="930" height="660">
+          <figcaption>手电筒交互。玩家拿起手电筒，用灯光寻找隐藏线索。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/unity/living-keyboard.webp" alt="客厅里悬浮的 XR 键盘和输入框" width="930" height="660">
+          <figcaption>XR 键盘。用手柄射线选择按键，文字显示在上方输入框。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="bedroom">
+      <h2 id="bedroom">第二间 · 卧室</h2>
+      <p>玩家先从提示卡判断该调查哪个物件。用手柄射线选中酒杯后，场景里浮现七个琴键，同时播放一段旋律。解开音乐谜题后，玩家继续寻找线索，并通过电视交互获得指向下一幕的提示。</p>
+      <p>用 XR Grab Interactable 响应物件交互，用 XR Simple Interactable 接收琴键选择，在 C# 中记录并校验音阶序列。每个琴键播放对应音阶，校验结果通过音效和文字反馈，输错后可以重试。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/unity/cover.webp" alt="卧室入口与指向房间内物件的红色手柄射线" width="930" height="660">
+          <figcaption>卧室探索。瞄准场景内的物件，找到推动解谜的交互点。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/unity/piano.webp" alt="浮在房间里的七音阶琴键和十四位输入提示" width="930" height="660">
+          <figcaption>琴键交互。玩家用射线逐个选中琴键，按听到的旋律输入音阶。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="basement">
+      <h2 id="basement">第三间 · 地下室</h2>
+      <p>玩家移开墙上的挂画获取线索，再用数字面板解锁控制台。控制台提供运行或关闭系统两个选项，各自触发一段结局视频。</p>
+      <p>用世界空间 Canvas 搭建墙面键盘，以抓取事件控制隐藏线索的显隐，并实现密码校验、输入反馈和控制台按钮的分支播放逻辑。</p>
+      <div class="qyh-grid">
+        <figure>
+          <img src="./assets/unity/basement-keypad.webp" alt="地下室墙面上的数字键盘，手柄射线指向按键" width="930" height="660" loading="lazy">
+          <figcaption>墙面键盘。玩家根据找到的线索输入密码，解锁控制台。</figcaption>
+        </figure>
+        <figure>
+          <img src="./assets/unity/finale.webp" alt="地下室墙面上的控制面板，显示运行或关闭系统的两个选项" width="930" height="660" loading="lazy">
+          <figcaption>控制台。两个选项分别触发对应的结局视频。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="demo">
+      <h2 id="demo">完整流程演示</h2>
+      <p>用 XR Device Simulator 模拟视角和双手输入，集成开场界面、场景切换、字幕与音效。</p>
+      <figure>
+        <video controls playsinline preload="none" width="960" height="496" poster="./assets/unity/demo-poster.webp" aria-label="Unity VR 密室逃脱完整演示">
+          <source src="./assets/unity/实验五vr密室逃脱最终版.mp4" type="video/mp4">
+          当前浏览器无法播放此视频。
+        </video>
+        <figcaption>双眼视角演示视频。</figcaption>
+      </figure>
+    </section>
+
+    <p class="project-end"><a class="switch" href="./index.html#sand-table">返回沙盘</a></p>
+  </main>
+</body>
+</html>

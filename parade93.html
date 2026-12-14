@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="陈松宇的九三阅兵仿真预演项目。展示 Unreal Engine 场景、三维模型与转播镜头预演。">
+  <meta name="theme-color" content="#252d27">
+  <title>2025年九三阅兵仿真预演｜陈松宇</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#sand-table">返回沙盘</a>
+    </nav>
+    <header>
+      <p class="project-meta">2025 · 数字表演与仿真北京市重点实验室</p>
+      <h1>九三阅兵仿真预演</h1>
+      <p class="project-lead">这是我深度参与的中国人民抗日战争暨世界反法西斯战争胜利80周年纪念活动仿真项目。团队在 Unreal Engine 中搭建三维预演场景，实现了全流程仿真预演，并模拟央视168组机位的真实点位和转播画面。</p>
+    </header>
+
+    <section id="demo" aria-labelledby="demo-title">
+      <h2 id="demo-title">仿真与转播画面对照</h2>
+      <video controls playsinline preload="none" poster="./assets/parade93/overview.webp" src="./assets/parade93/demo.mp4" aria-label="九三阅兵仿真和转播画面对照片段"></video>
+      <p class="media-note">演示包含仿真与实际转播片段，画面右上角标注了各自来源。本系统为央视导演组提供了完整的脚本模拟预演与验证，大大减少了人力物力的消耗与实地演练次数。</p>
+    </section>
+
+    <section aria-labelledby="work-title">
+      <h2 id="work-title">我负责的工作</h2>
+      <ul class="contributions">
+        <li><strong>地理信息与场景核对。</strong>实现自动化比对北京市 GIS 数据与仿真场景中的建筑、道路与广场布局。确保每次运行前都自动核验并校准各物体位置。</li>
+        <li><strong>三维模型建模与优化。</strong>承担装备三维模型的构建与贴图，进行减面烘焙等优化操作，并在 Unreal Engine 中实现全流程预演效果。</li>
+        <li><strong>转播镜头仿真与脚本预演。</strong>模拟央视拍摄机型，复现央视相机点位，校准虚拟机位参数，在场景中查看不同视角的画面效果，编辑调整拍摄参数与机位，形成最终完整拍摄脚本。</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="frames-title">
+      <h2 id="frames-title">系统演示截图</h2>
+      <h3 class="parade-gallery-title">场景预演</h3>
+      <div class="parade-gallery">
+        <figure><img src="./assets/parade93/系统演示1.png" alt="广场正面预演画面及上方播放控制栏" width="1875" height="1032" loading="lazy"><figcaption><strong>广场总览。</strong>从正面机位检查广场布局与编队在画面中的位置。</figcaption></figure>
+        <figure><img src="./assets/parade93/系统演示2.png" alt="车辆编队上方叠加红色方队信息标牌" width="1832" height="1029" loading="lazy"><figcaption><strong>方队信息叠加。</strong>在画面中显示标牌，方便辨认不同方队。</figcaption></figure>
+        <figure><img src="./assets/parade93/系统演示3.png" alt="高视角下的城市仿真场景与空中编队" width="1876" height="1032" loading="lazy"><figcaption><strong>空中环节预演。</strong>从高视角检查编队与城市背景的构图关系。</figcaption></figure>
+        <figure><img src="./assets/parade93/系统演示4.png" alt="城楼前的礼仪队列侧向预演画面" width="1835" height="1031" loading="lazy"><figcaption><strong>礼仪流程预演。</strong>从侧向机位回看队列行进与现场布景。</figcaption></figure>
+      </div>
+      <h3 class="parade-gallery-title">系统功能</h3>
+      <div class="parade-gallery">
+        <figure><img src="./assets/parade93/系统功能1.png" alt="展开的流程选择菜单" width="1832" height="1031" loading="lazy"><figcaption><strong>流程选择。</strong>按活动环节切换，直接预览对应段落。</figcaption></figure>
+        <figure><img src="./assets/parade93/系统功能2.png" alt="展开的方队选择菜单" width="1835" height="1032" loading="lazy"><figcaption><strong>方队选择。</strong>从列表选中方队，查看对应的预演画面。</figcaption></figure>
+        <figure><img src="./assets/parade93/系统功能3.png" alt="展开的虚拟相机机位列表" width="1874" height="1030" loading="lazy"><figcaption><strong>机位切换。</strong>选择虚拟相机，对比不同机位的取景效果。</figcaption></figure>
+        <figure><img src="./assets/parade93/系统功能4.png" alt="展开的场景风速设置菜单" width="1871" height="1030" loading="lazy"><figcaption><strong>风速设置。</strong>切换环境风速，预览旗帜等场景元素的动态效果。</figcaption></figure>
+      </div>
+    </section>
+    <section aria-labelledby="related-title">
+      <h2 id="related-title">接着看本科毕设</h2>
+      <p><a href="./thesis.html">三维资产生成与部件化编辑</a></p>
+    </section>
+    <p class="project-end"><a class="switch" href="./index.html#sand-table">返回沙盘</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2026 年马年春晚节目台型仿真，展示舞台造型、动态预演、版本迭代与数据交付。">
+  <meta name="theme-color" content="#252d27">
+  <title>2026 年马年央视春晚台型仿真｜陈松宇</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="project-page qyh-page">
+    <nav class="project-nav" aria-label="项目返回导航">
+      <a class="switch" href="./index.html#sand-table">返回沙盘</a>
+    </nav>
+    <header>
+      <p class="project-meta">2026 · 数字表演与仿真北京市重点实验室</p>
+      <h1>2026 年马年央视春晚台型仿真</h1>
+      <p class="project-lead">我参与了春晚节目台型预演与数据保障。以军事节目为例，在 Unreal Engine 中把楼梯、波浪、五角星等舞台造型变成可查看的静态台型和可回放的动态过渡，并按节目段落整理画面与机械数据。</p>
+    </header>
+
+    <figure>
+      <img src="./assets/cw/系统图片1.png" alt="在虚拟演播厅观众视角中查看舞台台型">
+      <figcaption>虚拟演播厅视角，用于检查台型在完整舞台环境中的呈现。</figcaption>
+    </figure>
+
+    <section aria-labelledby="modeling">
+      <h2 id="modeling">把舞台创意变成可编辑的台型</h2>
+      <p>台型是升降台、翻转屏等舞台装置在某一时刻的组合状态。我用舞台正视图检查造型轮廓，用带编号的俯视图核对具体模块，便于把画面里的某个台块对应到数据中的位置。</p>
+      <p>在 Unreal Engine 中，静态台型可通过编辑器工具保存，动态变化则在 Sequencer 中用关键帧预演。波浪、逐级下降这类方案既要看起止造型，也要检查过渡中的节奏和中间态。方案核对时会参考机械限位、联动约束和实测用时。</p>
+      <div class="qyh-grid">
+        <figure><img src="./assets/cw/图片1.png" alt="编号台块组成的舞台造型正视图" loading="lazy"><figcaption>正视图，用于核对升降台组合形成的轮廓。</figcaption></figure>
+        <figure><img src="./assets/cw/图片2.png" alt="带台块编号的舞台俯视布置图" loading="lazy"><figcaption>编号俯视图，把设计画面与具体台块位置对应起来。</figcaption></figure>
+        <figure><img src="./assets/cw/图片4.png" alt="舞台中部升降台形成连续起伏的中间状态" loading="lazy"><figcaption>动态中间态，观察各组模块如何接续运动。</figcaption></figure>
+        <figure><img src="./assets/cw/图片7.png" alt="多级台阶台型的正面预演画面" loading="lazy"><figcaption>台阶造型，用于核对层级、轮廓及通道关系。</figcaption></figure>
+        <figure><img src="./assets/cw/图片5.png" alt="演播厅中横向铺开的升降台台型" loading="lazy"><figcaption>舞台正面视角下的一组台块布置。</figcaption></figure>
+        <figure><img src="./assets/cw/图片6.png" alt="舞台中央由多组台块组成的低台型" loading="lazy"><figcaption>另一处台型状态，可对照舞台中央的高度层次。</figcaption></figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="rehearsal">
+      <h2 id="rehearsal">完整预演与版本迭代</h2>
+      <p>预演视频串联多个静态造型和动态变化，可以连续观察舞台如何从一个状态切换到下一个状态。后续继续调整了屏幕开合方案、阶梯过渡节奏和段落拆分。正式演出时的舞台机械数据即为此系统提供的仿真数据，可结合节目提示点（Cue）、正视图、俯视图和关键中间态观察。</p>
+      <figure>
+        <video controls playsinline preload="none" poster="./assets/cw/图片3.png" src="./assets/cw/stage-rehearsal.mp4" style="aspect-ratio: 16 / 9" aria-label="春晚 JS 节目 1 月 16 日完整版台型预演"></video>
+        <figcaption>节目台型完整预演，约 5 分钟。</figcaption>
+      </figure>
+      <figure>
+        <video controls playsinline preload="none" poster="./assets/cw/stage-live-poster.webp" src="./assets/cw/stage-live.mp4" style="aspect-ratio: 8 / 5" aria-label="马年春晚现场节目视频"></video>
+        <figcaption><strong>现场节目效果</strong>。可与上方的台型预演对照，观看正式演出的舞台效果。</figcaption>
+      </figure>
+    </section>
+
+    <section aria-labelledby="handoff">
+      <h2 id="handoff">从预演场景到机械数据</h2>
+      <p>同一台型可导出两种 CSV，一份便于人工核对，一份供下游软件读取。转换后形成按节目段组织的地屏 CUE 文件和台上设备 XML 文件。交付时可以用静帧和视频对照预期画面，再按段落核对文件对应的设备状态。</p>
+      <p>这一流程把现场导演沟通的舞台长什么样落实为数据结果。导演和制作团队能看静帧与动态预演，机械团队能按节目段录入对应的数据。</p>
+    </section>
+
+    <p class="project-end"><a class="switch" href="./index.html#sand-table">返回沙盘</a></p>
+  </main>
+</body>
+</html>
